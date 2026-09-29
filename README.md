@@ -8,7 +8,7 @@ A hands-on autonomous vehicle project built around a **standard Ackermann-steeri
 
 The goal is to build the control stack in small, testable layers: represent a requested vehicle motion, constrain it to allowed values, serialize it as a line of text, then connect that software to the Raspberry Pi, Arduino, steering servo, motor controller, and sensors.
 
-> **Current status:** the desktop C++ command path now validates, serializes, and checks one example. Raspberry Pi–Arduino communication and physical vehicle control are planned next.
+> **Current status:** the desktop C++ command path validates, serializes, and checks one example. An Arduino sketch now buffers newline-terminated serial input and parses the `CMD` fields. A working Pi-to-Arduino connection, parser verification on hardware, and actuator control have not yet been demonstrated.
 
 ## Why this project exists
 
@@ -64,7 +64,7 @@ speed = -1.0
 steeringAngle = 25.0°
 ```
 
-The safe example is encoded as `CMD,-1,25\n`. `CMD` identifies the message, commas separate the fields, and the newline terminates the line. The string is generated locally; it is not yet sent to the Arduino.
+The safe example is encoded as `CMD,-1,25\n`. `CMD` identifies the message, commas separate the fields, and the newline terminates the line. The desktop example generates the string locally; it does not yet send it to the Arduino.
 
 Validation is a separate step so later code can request a motion without being responsible for enforcing the vehicle's allowed command range.
 
@@ -73,6 +73,9 @@ Validation is a separate step so later code can request a motion without being r
 ```text
 ackermann-lab-/
 ├── CMakeLists.txt
+├── arduino/
+│   └── ackermann_controller/
+│       └── ackermann_controller.ino
 ├── include/
 │   └── vehicle_command.hpp
 └── src/
@@ -85,7 +88,8 @@ ackermann-lab-/
 - [`include/vehicle_command.hpp`](https://github.com/Brighht/ackermann-lab-/blob/main/include/vehicle_command.hpp) — defines the command data passed through the control stack.
 - [`src/vehicle_command.cpp`](https://github.com/Brighht/ackermann-lab-/blob/main/src/vehicle_command.cpp) — applies speed and steering limits and formats the command as text.
 - [`src/main.cpp`](https://github.com/Brighht/ackermann-lab-/blob/main/src/main.cpp) — runs the validation → serialization example and checks the expected string.
-- [`CMakeLists.txt`](https://github.com/Brighht/ackermann-lab-/blob/main/CMakeLists.txt) — builds the project as C++17.
+- [`arduino/ackermann_controller/ackermann_controller.ino`](https://github.com/Brighht/ackermann-lab-/blob/main/arduino/ackermann_controller/ackermann_controller.ino) — reads serial characters at 9600 baud, buffers a line, splits its fields, and checks the message type, number text, and command ranges. The valid-command and error branches are placeholders.
+- [`CMakeLists.txt`](https://github.com/Brighht/ackermann-lab-/blob/main/CMakeLists.txt) — builds the desktop project as C++17.
 
 ## Build and run
 
@@ -122,11 +126,12 @@ The extra blank line comes from printing a string that already ends with a newli
 | 1 | C++ project + CMake foundation | ✅ Complete |
 | 2 | Vehicle command representation and validation | ✅ Complete for current limits |
 | 3 | Format newline-terminated command and check example output | ✅ Complete locally |
-| 4 | Establish Raspberry Pi ↔ Arduino serial link | ⏳ Next |
-| 5 | Steering and motor hardware interfaces | ⏳ Planned |
-| 6 | Sensor acquisition and feedback | ⏳ Planned |
-| 7 | Closed-loop vehicle experiments | ⏳ Planned |
-| 8 | Higher-level navigation | ⏳ Planned |
+| 4 | Arduino receive/parse sketch | 🟡 Draft; hardware verification pending |
+| 5 | Establish Raspberry Pi ↔ Arduino serial link | ⏳ Next |
+| 6 | Steering and motor hardware interfaces | ⏳ Planned |
+| 7 | Sensor acquisition and feedback | ⏳ Planned |
+| 8 | Closed-loop vehicle experiments | ⏳ Planned |
+| 9 | Higher-level navigation | ⏳ Planned |
 
 The roadmap reflects intended work, not completed functionality. Completed features will be documented here as they are implemented and tested.
 
