@@ -8,7 +8,7 @@ A hands-on autonomous vehicle project built around a **standard Ackermann-steeri
 
 The goal is to build the control stack in small, testable layers: represent a requested vehicle motion, constrain it to allowed values, serialize it as a line of text, then connect that software to the Raspberry Pi, Arduino, steering servo, motor controller, and sensors.
 
-> **Current status:** the desktop C++ command path validates, serializes, and checks one example. An Arduino sketch now buffers newline-terminated serial input and parses the `CMD` fields. A working Pi-to-Arduino connection, parser verification on hardware, and actuator control have not yet been demonstrated.
+> **Current status:** the desktop C++ command path validates, serializes, and checks one example. An Arduino sketch now buffers newline-terminated serial input and parses the `CMD` fields. Standalone I2C drive motor control has been demonstrated on hardware (December 21, 2026). Pi-to-Arduino communication, parser integration and steering remain pending.
 
 ## Why this project exists
 
@@ -68,14 +68,45 @@ The safe example is encoded as `CMD,-1,25\n`. `CMD` identifies the message, comm
 
 Validation is a separate step so later code can request a motion without being responsible for enforcing the vehicle's allowed command range.
 
+## Hardware milestone — December 21, 2026
+
+Independent Arduino I2C motor control is now working. The standalone sketch detects the motor driver at address 0x34, configures motor type 3 and encoder polarity 0, and sends four signed speed values to register 51. Motors are connected to M1 and M3.
+
+- Forward command: `{30, 0, -30, 0}`
+- Stop command: `{0, 0, 0, 0}`
+- Test: one forward command, 1,000 ms delay, then stop.
+- Error handling: transmission status checks, readiness flags and up to three stop retries.
+
+**Observed result:** the vehicle moved forward and stopped after approximately one second. Two successful command sequences were recorded in the serial monitor:
+
+```text
+17:14:07.350 -> Motor driver detected
+17:14:09.334 -> Motor configuration successful
+17:14:09.404 -> Forward command successful
+17:14:10.345 -> Stop command successful
+17:16:47.738 -> System Initialized
+17:16:47.922 -> Motor driver detected
+17:16:49.938 -> Motor configuration successful
+17:16:49.971 -> Forward command successful
+17:16:50.917 -> Stop command successful
+```
+
+[Standalone motor test firmware](arduino/motor_control_test/motor_control_test.ino)
+
+Demo video: pending addition.
+
+The normal movement/stop sequence was physically verified; communication-failure recovery, exact speed, and automatic driver timeout have not been validated. A successful I2C status is not proof of physical motion or stopping. The sketch starts its movement test automatically after initialization, including after reset. Test only with wheels raised, verified supply voltage and an accessible motor-power disconnect.
+
 ## Repository structure
 
 ```text
 ackermann-lab-/
 ├── CMakeLists.txt
 ├── arduino/
-│   └── ackermann_controller/
-│       └── ackermann_controller.ino
+│   ├── ackermann_controller/
+│   │   └── ackermann_controller.ino
+│   └── motor_control_test/
+│       └── motor_control_test.ino
 ├── include/
 │   └── vehicle_command.hpp
 └── src/
@@ -128,7 +159,7 @@ The extra blank line comes from printing a string that already ends with a newli
 | 3 | Format newline-terminated command and check example output | ✅ Complete locally |
 | 4 | Arduino receive/parse sketch | 🟡 Draft; hardware verification pending |
 | 5 | Establish Raspberry Pi ↔ Arduino serial link | ⏳ Next |
-| 6 | Steering and motor hardware interfaces | ⏳ Planned |
+| 6 | Steering and motor hardware interfaces | 🟡 Standalone drive test complete; steering and integration pending |
 | 7 | Sensor acquisition and feedback | ⏳ Planned |
 | 8 | Closed-loop vehicle experiments | ⏳ Planned |
 | 9 | Higher-level navigation | ⏳ Planned |
