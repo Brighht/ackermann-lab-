@@ -8,7 +8,7 @@ A hands-on autonomous vehicle project built around a **standard Ackermann-steeri
 
 The goal is to build the control stack in small, testable layers: represent a requested vehicle motion, constrain it to allowed values, serialize it as a line of text, then connect that software to the Raspberry Pi, Arduino, steering servo, motor controller, and sensors.
 
-> **Current status:** the desktop C++ command path validates, serializes, and checks one example. An Arduino sketch now buffers newline-terminated serial input and parses the `CMD` fields. Standalone I2C drive motor control has been demonstrated on hardware (December 21, 2026). Pi-to-Arduino communication, parser integration and steering remain pending.
+> **Current status:** the desktop C++ command path validates, serializes, and checks one example. An Arduino sketch now buffers newline-terminated serial input and parses the `CMD` fields. Standalone I2C drive motor control has been demonstrated on hardware (December 21, 2026). Independent serial-controlled steering was demonstrated on December 23, 2026. Pi-to-Arduino communication, parser integration, steering calibration and combined driving/steering remain pending.
 
 ## Why this project exists
 
@@ -93,9 +93,24 @@ Independent Arduino I2C motor control is now working. The standalone sketch dete
 
 [Standalone motor test firmware](arduino/motor_control_test/motor_control_test.ino)
 
-Demo video: pending addition.
+[Watch the independent drive-test video](https://brighht.github.io/ackermann-motor-test.mp4).
 
 The normal movement/stop sequence was physically verified; communication-failure recovery, exact speed, and automatic driver timeout have not been validated. A successful I2C status is not proof of physical motion or stopping. The sketch starts its movement test automatically after initialization, including after reset. Test only with wheels raised, verified supply voltage and an accessible motor-power disconnect.
+
+## Hardware milestone — December 23, 2026: steering
+
+Independent steering actuation was demonstrated with an Arduino Uno, LD-1501MG steering servo and Hobbywing UBEC. The Arduino accepted single-character serial commands and issued servo position commands on digital pin 12.
+
+- Nominal 5 V converter setting: **5.24 V** measured unloaded.
+- Nominal 6 V setting: **6.07–6.08 V** measured unloaded.
+- Common ground confirmed by continuity testing with supplies disconnected.
+- Left, center and right commands tested; physical steering movement observed.
+
+[Watch the steering demonstration](https://brighht.github.io/ackermann-steering-test.mp4) · [View portfolio](https://brighht.github.io/)
+
+![Side view of the prototype](https://brighht.github.io/ackermann-steering-side.jpg)
+
+The demonstrated steering travel was limited; actual wheel angles, loaded voltage regulation, wiring current ratings, and combined drive/steering operation remain unverified. The pictured prototype is an experimental bench setup, not a finalized power harness. The next session will review calibration, safe power distribution and command integration.
 
 ## Repository structure
 
@@ -159,7 +174,7 @@ The extra blank line comes from printing a string that already ends with a newli
 | 3 | Format newline-terminated command and check example output | ✅ Complete locally |
 | 4 | Arduino receive/parse sketch | 🟡 Draft; hardware verification pending |
 | 5 | Establish Raspberry Pi ↔ Arduino serial link | ⏳ Next |
-| 6 | Steering and motor hardware interfaces | 🟡 Standalone drive test complete; steering and integration pending |
+| 6 | Steering and motor hardware interfaces | 🟡 Standalone drive and steering demonstrations complete; calibration, wiring validation and integration pending |
 | 7 | Sensor acquisition and feedback | ⏳ Planned |
 | 8 | Closed-loop vehicle experiments | ⏳ Planned |
 | 9 | Higher-level navigation | ⏳ Planned |
