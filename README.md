@@ -8,7 +8,7 @@ A hands-on autonomous vehicle project built around a **standard Ackermann-steeri
 
 The goal is to build the control stack in small, testable layers: represent a requested vehicle motion, constrain it to allowed values, serialize it as a line of text, then connect that software to the Raspberry Pi, Arduino, steering servo, motor controller, and sensors.
 
-> **Current status:** the desktop C++ command path validates, serializes, and checks one example. An Arduino sketch now buffers newline-terminated serial input and parses the `CMD` fields. Standalone I2C drive motor control has been demonstrated on hardware (December 21, 2026). Independent serial-controlled steering was demonstrated on December 23, 2026. Pi-to-Arduino communication, parser integration, steering calibration and combined driving/steering remain pending.
+> **Current status:** the desktop C++ command path validates, serializes, and checks one example. An Arduino sketch now buffers newline-terminated serial input and parses the `CMD` fields. Standalone I2C drive motor control has been demonstrated on hardware (December 21, 2026). Independent serial-controlled steering was demonstrated on December 23, 2026. On December 29, 2026, a unified Arduino controller for manual drive and steering commands was tested successfully by the project author. Pi-to-Arduino communication, structured parser integration, steering calibration, permanent wiring validation and safety monitoring remain pending.
 
 ## Why this project exists
 
@@ -110,7 +110,26 @@ Independent steering actuation was demonstrated with an Arduino Uno, LD-1501MG s
 
 ![Side view of the prototype](https://brighht.github.io/ackermann-steering-side.jpg)
 
-The demonstrated steering travel was limited; actual wheel angles, loaded voltage regulation, wiring current ratings, and combined drive/steering operation remain unverified. The pictured prototype is an experimental bench setup, not a finalized power harness. The next session will review calibration, safe power distribution and command integration.
+The demonstrated steering travel was limited; actual wheel angles, loaded voltage regulation and wiring current ratings remain unverified. The pictured prototype is an experimental bench setup, not a finalized power harness. Combined manual command integration was subsequently demonstrated as described below.
+
+## Hardware milestone — December 29, 2026: integrated manual control
+
+The Arduino firmware was extended to combine I2C motor control and PWM steering in one program. The project author reported a successful hardware test after correcting the integrated sketch.
+
+| Serial command | Requested action |
+|---|---|
+| `F` | Forward |
+| `B` | Reverse |
+| `S` | Stop |
+| `L` | Steer left |
+| `R` | Steer right |
+| `C` | Center steering |
+
+The controller uses reusable `setSpeed()` and `setSteering()` functions, constrains inputs, maps signed steering requests to nominal servo positions and accounts for the opposite motor orientations. Drive commands use M1 and M3 with opposite signs. This milestone is manual serial control, not autonomous driving or calibrated Ackermann motion.
+
+**Troubleshooting:** A loss of power was investigated using a known-voltage multimeter check, unpowered continuity tests on the motor module and detached adapter harness, and battery voltage measurements. The pack initially measured approximately 0.02 V at its discharge output; subsequently, a reading of 12.55–12.56 V was reported. The underlying cause and individual cell condition remain unverified; the battery requires assessment before further use.
+
+**Next:** read the motor driver's battery-voltage register, add low-voltage handling and a communication timeout, verify the permanent power harness, and calibrate steering. The exact final integrated sketch and separate per-command test results have not yet been added to this repository.
 
 ## Repository structure
 
@@ -174,7 +193,7 @@ The extra blank line comes from printing a string that already ends with a newli
 | 3 | Format newline-terminated command and check example output | ✅ Complete locally |
 | 4 | Arduino receive/parse sketch | 🟡 Draft; hardware verification pending |
 | 5 | Establish Raspberry Pi ↔ Arduino serial link | ⏳ Next |
-| 6 | Steering and motor hardware interfaces | 🟡 Standalone drive and steering demonstrations complete; calibration, wiring validation and integration pending |
+| 6 | Steering and motor hardware interfaces | 🟡 Manual drive and steering integration demonstrated; calibration, wiring validation and safety monitoring pending |
 | 7 | Sensor acquisition and feedback | ⏳ Planned |
 | 8 | Closed-loop vehicle experiments | ⏳ Planned |
 | 9 | Higher-level navigation | ⏳ Planned |
